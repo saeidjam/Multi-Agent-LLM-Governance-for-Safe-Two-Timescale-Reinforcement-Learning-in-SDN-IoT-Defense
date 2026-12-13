@@ -1,0 +1,12 @@
+env:
+  backend: live
+  live_endpoint: http://127.0.0.1:8080/ttgov
+  live_step_seconds: 1.0
+  horizon: 300
+experiment:
+  name: live_mininet
+  seeds: [0]
+  train_episodes: 0
+  eval_episodes: 5
+  init_checkpoint: runs/sdn_iot_two_timescale/proposed/seed_0/checkpoints/agents.pt
+  init_constitution: runs/sdn_iot_two_timescale/proposed/seed_0/constitution_final.json

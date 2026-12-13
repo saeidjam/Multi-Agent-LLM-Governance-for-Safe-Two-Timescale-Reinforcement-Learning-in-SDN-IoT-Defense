@@ -1,0 +1,4 @@
+ppo:
+  clip: 0.30
+experiment:
+  name: ppo_fast

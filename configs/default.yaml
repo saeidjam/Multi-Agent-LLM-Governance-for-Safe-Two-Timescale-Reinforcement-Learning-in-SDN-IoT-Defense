@@ -1,0 +1,66 @@
+env:
+  backend: sim
+  n_switches: 4
+  hosts_per_switch: 10
+  horizon: 1024
+  dt: 1.0
+  controller_service_rate: 7.0
+  controller_service_cv: 0.25
+  controller_buffer: 64.0
+  packetin_per_job: 40.0
+  rule_apply_delay_mean: 1.5
+  flow_table_capacity: 1500
+  flow_idle_timeout: 12.0
+  rule_ttl: 24
+  traffic_bins: 16
+
+traffic:
+  attack_prob: 0.85
+  intensity_range: [0.25, 1.15]
+  scenario_weights:
+    saturation: 1.0
+    low_and_slow: 1.0
+    burst_idle: 1.0
+    mimicry: 1.0
+    correlated: 1.0
+
+ppo:
+  clip: 0.2
+  gamma: 0.99
+  gae_lambda: 0.95
+  lr: 0.0003
+  epochs: 4
+  minibatch: 32
+  rollout: 64
+  entropy_coef: 0.01
+  hidden: 128
+  layers: 2
+  mask_logits: false
+
+governance:
+  enabled: true
+  k_gov: 512
+  eps_f1: 0.01
+  eps_rtt: 1.0
+  eps_ctrl: 0.02
+  cvar_alpha: 0.9
+  campaign_horizon: 256
+  campaign_max: 4
+  start_episode: 50
+  max_rounds: 0
+  adaptation_rollouts: 2
+  llm:
+    provider: openai
+    model: gpt-5.0
+    base_url: https://api.openai.com/v1
+    api_key_env: TTGOV_LLM_API_KEY
+    temperature: 0.0
+    top_p: 1.0
+    seed: 7
+
+experiment:
+  name: sdn_iot_two_timescale
+  seeds: [0, 1, 2, 3, 4]
+  train_episodes: 800
+  eval_episodes: 40
+  out_dir: runs

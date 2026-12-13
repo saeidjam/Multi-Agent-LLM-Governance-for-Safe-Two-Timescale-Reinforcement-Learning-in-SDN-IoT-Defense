@@ -1,0 +1,16 @@
+env:
+  horizon: 256
+ppo:
+  rollout: 64
+governance:
+  k_gov: 128
+  campaign_horizon: 96
+  campaign_max: 2
+  start_episode: 1
+  max_rounds: 4
+experiment:
+  name: smoke
+  seeds: [0]
+  train_episodes: 6
+  eval_episodes: 4
+  log_every: 2

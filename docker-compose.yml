@@ -1,0 +1,55 @@
+services:
+  ryu:
+    build:
+      context: .
+      dockerfile: docker/ryu.Dockerfile
+    ports:
+      - "6653:6653"
+      - "8080:8080"
+    environment:
+      TTGOV_MIRROR_PORT: ${TTGOV_MIRROR_PORT:-}
+      TTGOV_QUARANTINE_PORT: ${TTGOV_QUARANTINE_PORT:-}
+
+  mininet:
+    build:
+      context: .
+      dockerfile: docker/mininet.Dockerfile
+    privileged: true
+    depends_on:
+      ryu:
+        condition: service_healthy
+    environment:
+      TTGOV_DATAPATH: ${TTGOV_DATAPATH:-auto}
+      MN_LOG: ${MN_LOG:-info}
+    volumes:
+      - /lib/modules:/lib/modules:ro
+    command: ["--switches", "${TTGOV_SWITCHES:-4}", "--hosts", "${TTGOV_HOSTS:-10}",
+              "--attackers", "${TTGOV_ATTACKERS:-2}", "--horizon", "${TTGOV_HORIZON:-300}"]
+
+  agent:
+    build:
+      context: .
+      dockerfile: docker/agent.Dockerfile
+    profiles: ["live"]
+    depends_on:
+      - ryu
+      - mininet
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./runs:/repo/runs
+    command: ["experiment", "-c", "configs/default.yaml", "-c", "configs/live.yaml", "--modes", "proposed",
+              "-s", "env.live_endpoint=http://ryu:8080/ttgov"]
+
+  train:
+    build:
+      context: .
+      dockerfile: docker/agent.Dockerfile
+    profiles: ["sim"]
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./runs:/repo/runs
+    command: ["experiment", "-c", "configs/default.yaml"]
